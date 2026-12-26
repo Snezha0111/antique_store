@@ -23,3 +23,13 @@ class OfferSerializer(serializers.ModelSerializer):
         model = Offer
         fields = ['id', 'item', 'owner_name', 'amount']
         read_only_fields = ['owner']
+
+    def validate(self, data):
+        item = data.get('item')
+        amount = data.get('amount')
+        if item is not None and amount is not None:
+            if amount < item.min_offer:
+                raise serializers.ValidationError(
+                    {"amount": f"Предложение должно быть не ниже {item.min_offer}"}
+                )
+        return data
