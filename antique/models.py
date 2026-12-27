@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+from simple_history.models import HistoricalRecords
 
 class Era(models.Model):
     name = models.CharField(max_length=100, verbose_name="Эпоха")
@@ -21,6 +21,7 @@ class Item(models.Model):
     certified = models.BooleanField(default=False, verbose_name="Сертифицирован")
     year = models.IntegerField(verbose_name="Год создания")
     sold = models.BooleanField(default=False, verbose_name="Продан")
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Предмет"
