@@ -1,9 +1,11 @@
 from django.urls import path
-from .views import ItemListView, ItemDetailView, OfferListCreateView, OfferDestroyView
+from .views import ItemListView, OfferListCreateView, OfferDestroyView
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = [
-    path('api/items/', ItemListView.as_view(), name='item-list'),
-    path('api/items/<int:pk>/', ItemDetailView.as_view(), name='item-detail'),
+router = DefaultRouter()
+router.register('api/items', ItemListView, basename = 'item')
+
+urlpatterns = router.urls + [
 	path('api/offers/', OfferListCreateView.as_view(), name='offer-list'),
 	path('api/offers/<int:pk>/', OfferDestroyView.as_view(), name='offer-destroy'),
 ]
