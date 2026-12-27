@@ -1,15 +1,18 @@
 from django.shortcuts import render
 from rest_framework import generics
 from rest_framework import permissions
+from rest_framework import viewsets
 from .models import Item
 from .models import Offer
 from .serializers import ItemSerializer
 from .serializers import OfferSerializer
 from decimal import Decimal
 from decimal import InvalidOperation
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 
-class ItemListView(generics.ListAPIView):
+class ItemListView(viewsets.ReadOnlyModelViewSet):
     serializer_class = ItemSerializer
     permission_classes = []
 
@@ -56,10 +59,11 @@ class ItemListView(generics.ListAPIView):
 
         return queryset
 
-class ItemDetailView(generics.RetrieveAPIView):
-    queryset = Item.objects.all()
-    serializer_class = ItemSerializer
-    permission_classes = []
+    @action(detail=False, methods = ['get'])
+    def certified(self, request):
+        queryset = self.get_queryset().filter(certified=True)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 class OfferListCreateView(generics.ListCreateAPIView):
     serializer_class = OfferSerializer
