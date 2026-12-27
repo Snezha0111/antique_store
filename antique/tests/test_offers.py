@@ -48,6 +48,12 @@ class OfferAPITests(TestCase):
         self.client.force_authenticate(user=self.user1)
         resp = self.client.get('/api/offers/')
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(len(resp.data), 1)
-        self.assertEqual(resp.data[0]['owner_name'], 'user_snezhana_1')
+
+        if isinstance(resp.data, dict):
+            results = resp.data['results']
+        else:
+            results = resp.data
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]['owner_name'], self.user1.username)
         self.assertEqual(Offer.objects.count(), 2)
