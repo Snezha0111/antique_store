@@ -8,13 +8,16 @@ from .serializers import ItemSerializer
 from .serializers import OfferSerializer
 from decimal import Decimal
 from decimal import InvalidOperation
+from rest_framework.filters import SearchFilter
 from rest_framework.decorators import action
 from rest_framework.response import Response
-
 
 class ItemListView(viewsets.ReadOnlyModelViewSet):
     serializer_class = ItemSerializer
     permission_classes = []
+    # поиск
+    filter_backends = [SearchFilter]
+    search_fields = ['title']
 
     # фильтры
     def get_queryset(self):
@@ -57,6 +60,7 @@ class ItemListView(viewsets.ReadOnlyModelViewSet):
             elif value in ('true', '1'):
                 queryset = queryset.filter(sold=True)
 
+        # print("SEARCH PARAM:", repr(self.request.query_params.get('search')))
         return queryset
 
     @action(detail=False, methods = ['get'])
